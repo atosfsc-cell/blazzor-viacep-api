@@ -1,0 +1,100 @@
+﻿@page "/"
+@using BlazzorViaCep.models
+@inject HttpClient Http
+
+<PageTitle>ViaCep API</PageTitle>
+
+<h1>ViaCep API</h1>
+<div class="form-group">
+<label for="cep-imput">
+<input type="text" class="form-control" id="cepInput" @bind="cep" placeholder="Digite um cep:"/>
+</label>
+</div>
+<button class="btn btn-primary mt-2" @onclick="ConsultarCep">
+Consultar API
+</button>
+@if (endereco !=null)
+{
+   <h3>
+   Resultado da API
+   </h3>
+    <table class= "table table-bordered">
+    <tbody>
+        <tr>
+            <td><strong>
+                Cep:
+                </strong>
+            </td>
+            <td>
+                @endereco.cep
+            </td>
+        </tr>
+         <tr>
+            <td><strong>
+                Rua:
+                </strong>
+            </td>
+            <td>
+                @endereco.logradouro
+            </td>
+        </tr> <tr>
+            <td><strong>
+                Bairro:
+                </strong>
+            </td>
+            <td>
+                @endereco.bairro
+            </td>
+        </tr>
+         <tr>
+            <td><strong>
+                Cidade:
+                </strong>
+            </td>
+            <td>
+                @endereco.localidade
+            </td>
+        </tr>
+    </tbody>
+   </table>
+}
+
+@code {
+    private string cep;
+
+    private Endereco endereco;
+
+    private string errorMenssage;
+
+    private async Task ConsultarCep()
+    {
+        errorMenssage = string.Empty;
+        endereco = null;
+
+        if(string.IsNullOrEmpty(cep))
+        {
+            errorMenssage = "Por favor, digite um cep.";
+        }
+        string cepFormatado = new string(cep.Where(char.IsDigit).ToArray());
+        if(cepFormatado.Length != 8){
+            errorMenssage = "O cep precisa conter 8 digitos...";
+            return;
+        }
+
+        try
+        {
+            string url = $"https://viacep.com.br/ws/{cepFormatado}/json/";
+            endereco = await Http.GetFromJsonAsync<Endereco>(url);
+
+            if(endereco.cep == null){
+                errorMenssage = "Cep não encontrado ou invalido";
+                endereco = null;
+            }
+        }
+        catch(Exception e)
+        {
+            errorMenssage = $"Erro ao conectar na API:\n {e.Message}";
+        }
+    }
+
+}
